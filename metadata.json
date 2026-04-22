@@ -1,0 +1,8 @@
+{
+  "name": "Pé de Pano POS",
+  "description": "Sistema de Ponto de Venda simples e intuitivo para o Mercadinho Pé de Pano, com suporte a código de barras e etiquetas de 80mm.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": []
+}
