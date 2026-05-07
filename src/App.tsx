@@ -16,7 +16,8 @@ import {
   X,
   Search,
   ChevronRight,
-  Receipt as ReceiptIcon
+  Receipt as ReceiptIcon,
+  ExternalLink
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Product, SaleItem, Sale } from './types';
@@ -37,6 +38,9 @@ export default function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [printerSize, setPrinterSize] = useState<'80mm' | '58mm'>(() => {
     return (localStorage.getItem('pedepano_printer_size') as '80mm' | '58mm') || '80mm';
+  });
+  const [printerName, setPrinterName] = useState(() => {
+    return localStorage.getItem('pedepano_printer_name') || 'Impressora Térmica Padrão';
   });
   
   // Ref for automated barcode focus
@@ -68,6 +72,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('pedepano_printer_size', printerSize);
   }, [printerSize]);
+
+  useEffect(() => {
+    localStorage.setItem('pedepano_printer_name', printerName);
+  }, [printerName]);
 
   const addToCart = (product: Product, quantity = 1) => {
     const itemIndex = cart.findIndex(item => item.product.id === product.id);
@@ -173,8 +181,8 @@ export default function App() {
 
   return (
     <>
-      {/* Receipts Printing Layer - Accessible only to print media */}
-      <div id="print-receipt" className={`receipt-${printerSize} text-xs border border-zinc-200 hidden print:block shadow-none`}>
+      {/* Receipts Printing Layer - Handled by @media print in index.css */}
+      <div id="print-receipt" className={`receipt-${printerSize} text-xs shadow-none hidden print:block`}>
         {lastSale && (
           <div className="p-4 bg-white">
             <div className="text-center font-bold mb-2 border-b border-dashed border-zinc-300 pb-2">
@@ -440,49 +448,94 @@ export default function App() {
                     <p className="font-semibold text-text-main">{MARKET_INFO.cnpj}</p>
                   </div>
 
-                  <div className="space-y-3">
-                    <label className="text-[11px] font-bold text-text-muted uppercase tracking-widest block px-1">Configuração de Impressão</label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <button 
-                        onClick={() => setPrinterSize('80mm')}
-                        className={`p-4 rounded-xl border flex flex-col gap-1 transition-all ${printerSize === '80mm' ? 'bg-red-50 border-accent-red ring-1 ring-accent-red' : 'bg-white border-border-clean hover:border-accent-red/30'}`}
-                      >
-                        <span className={`text-sm font-bold ${printerSize === '80mm' ? 'text-accent-red' : 'text-text-main'}`}>Bobina 80mm</span>
-                        <span className="text-[10px] text-text-muted">Padrão Restaurantes/Lojas</span>
-                      </button>
-                      <button 
-                        onClick={() => setPrinterSize('58mm')}
-                        className={`p-4 rounded-xl border flex flex-col gap-1 transition-all ${printerSize === '58mm' ? 'bg-red-50 border-accent-red ring-1 ring-accent-red' : 'bg-white border-border-clean hover:border-accent-red/30'}`}
-                      >
-                        <span className={`text-sm font-bold ${printerSize === '58mm' ? 'text-accent-red' : 'text-text-main'}`}>Bobina 58mm</span>
-                        <span className="text-[10px] text-text-muted">Padrão Portátil/Mini</span>
-                      </button>
+                    <div className="space-y-3">
+                      <label className="text-[11px] font-bold text-text-muted uppercase tracking-widest block px-1">Seu Equipamento</label>
+                      <div className="p-4 bg-slate-50 rounded-lg border border-border-clean space-y-4">
+                        <div>
+                          <label className="text-[9px] font-black text-text-muted uppercase tracking-wider block mb-2 text-red-600">Apelido da Impressora</label>
+                          <div className="relative group">
+                            <Printer className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted group-focus-within:text-red-500 transition-colors" />
+                            <input 
+                              type="text"
+                              value={printerName}
+                              onChange={(e) => setPrinterName(e.target.value)}
+                              placeholder="Nome da sua impressora..."
+                              className="w-full pl-10 pr-4 py-3 bg-white border border-border-clean rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-accent-red/20 focus:border-accent-red transition-all"
+                            />
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center justify-between p-3 bg-red-50/50 rounded-lg border border-red-100/50">
+                           <div className="flex items-center gap-2">
+                             <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                             <span className="text-[10px] font-bold text-slate-600">Pronta para detectar seleções</span>
+                           </div>
+                           <div className="text-[10px] text-text-muted font-medium italic">
+                             *Selecione no Windows uma vez para salvar
+                           </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="p-4 bg-red-50 rounded-lg border border-red-100 flex items-center justify-between">
-                    <div>
-                      <label className="text-[10px] font-bold text-accent-red uppercase tracking-widest">Status da Impressora</label>
-                      <p className="font-semibold text-red-700">Térmica {printerSize} Conectada</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className="flex flex-col gap-2">
+                    <div className="space-y-3">
+                      <label className="text-[11px] font-bold text-text-muted uppercase tracking-widest block px-1">Tamanho da Bobina (Papel)</label>
+                      <div className="grid grid-cols-2 gap-3">
                         <button 
-                          onClick={handleTestPrint}
-                          className="px-3 py-1 bg-white border border-accent-red text-accent-red text-[9px] font-bold rounded-lg hover:bg-accent-red hover:text-white transition-all uppercase"
+                          onClick={() => setPrinterSize('80mm')}
+                          className={`p-4 rounded-xl border flex flex-col gap-1 transition-all ${printerSize === '80mm' ? 'bg-red-50 border-accent-red ring-1 ring-accent-red' : 'bg-white border-border-clean hover:border-accent-red/30'}`}
                         >
-                          Ver Preview
+                          <span className={`text-sm font-bold ${printerSize === '80mm' ? 'text-accent-red' : 'text-text-main'}`}>Bobina 80mm</span>
+                          <span className="text-[10px] text-text-muted">Padrão Restaurantes/Lojas</span>
                         </button>
                         <button 
-                          onClick={handleDirectPrint}
-                          className="px-3 py-1 bg-accent-red text-white text-[9px] font-bold rounded-lg hover:opacity-90 transition-all uppercase flex items-center gap-1 shrink-0"
+                          onClick={() => setPrinterSize('58mm')}
+                          className={`p-4 rounded-xl border flex flex-col gap-1 transition-all ${printerSize === '58mm' ? 'bg-red-50 border-accent-red ring-1 ring-accent-red' : 'bg-white border-border-clean hover:border-accent-red/30'}`}
                         >
-                          <Printer className="w-3 h-3" /> Imprimir Agora
+                          <span className={`text-sm font-bold ${printerSize === '58mm' ? 'text-accent-red' : 'text-text-main'}`}>Bobina 58mm</span>
+                          <span className="text-[10px] text-text-muted">Padrão Portátil/Mini</span>
                         </button>
                       </div>
-                      <CheckCircle2 className="w-6 h-6 text-accent-red" />
                     </div>
-                  </div>
+
+                    <div className="p-5 bg-white rounded-xl border border-border-clean flex items-center justify-between shadow-sm">
+                      <div>
+                        <label className="text-[10px] font-black text-accent-red uppercase tracking-widest">Controle de Teste</label>
+                        <p className="font-bold text-slate-800 text-xs mt-1">{printerName}</p>
+                        <p className="text-[10px] text-text-muted">Configurado para perfil {printerSize}</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="flex flex-col gap-2">
+                          <button 
+                            onClick={handleTestPrint}
+                            className="px-4 py-2 bg-slate-100 text-slate-700 text-[10px] font-bold rounded-lg hover:bg-slate-200 transition-all uppercase"
+                          >
+                            Visualizar
+                          </button>
+                          <button 
+                            onClick={handleDirectPrint}
+                            className="px-4 py-2 bg-accent-red text-white text-[10px] font-bold rounded-lg hover:opacity-90 transition-all uppercase flex items-center gap-2 shadow-sm"
+                          >
+                            <Printer className="w-3 h-3" /> Imprimir
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-6 border-t border-slate-100">
+                       <h3 className="text-xs font-bold text-text-main mb-3 uppercase tracking-tighter">🚀 Solução para Impressão</h3>
+                       <button 
+                         onClick={() => window.open(window.location.href, '_blank')}
+                         className="w-full p-4 bg-zinc-800 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-zinc-700 transition-colors mb-4"
+                       >
+                         <ExternalLink className="w-4 h-4" /> Abrir em Nova Aba Permanente
+                       </button>
+
+                       <h3 className="text-xs font-bold text-text-main mb-3 uppercase tracking-tighter">⚠️ Modo Quiosque (Automático)</h3>
+                       <div className="p-4 bg-slate-900 rounded-xl text-[11px] text-slate-300 font-mono leading-relaxed space-y-2">
+                          <p>1. No Chrome, use Margens: <span className="text-accent-red font-bold">NENHUMA</span>.</p>
+                          <p>2. Adicione <span className="text-accent-red font-bold">--kiosk-printing</span> no atalho do seu Chrome para imprimir direto.</p>
+                       </div>
+                    </div>
                 </div>
               </div>
             </div>

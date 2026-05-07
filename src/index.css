@@ -41,17 +41,45 @@
 }
 
 @media print {
-  /* Hide everything that has the print:hidden class (already handled by Tailwind) */
-  
-  /* Ensure the receipt is at the very top of the page */
+  /* Extreme reset for the print engine */
+  @page {
+    margin: 0 !important;
+    size: auto;
+  }
+
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    width: auto !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  /* Hide everything except the receipt */
+  body > *:not(#print-receipt) {
+    display: none !important;
+  }
+
   #print-receipt {
     display: block !important;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    background: white;
+    visibility: visible !important;
+    position: relative !important; /* static or relative is better than absolute for flow */
+    width: 100% !important; /* Container handles it */
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  /* Force the printer to stop at the end of the content */
+  .receipt-80mm, .receipt-58mm {
+    height: auto !important;
+    min-height: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 }
